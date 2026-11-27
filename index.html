@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>STG 4th Ed. Clinical CDS App</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #eef3f8; color: #111827; padding: 12px; }
+    .app { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 6px 20px rgba(15, 76, 129, 0.08); }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.18rem; margin: 0 0 4px; color: #0f4c81; }
+    .sub { font-size: 0.83rem; color: #4b5563; margin-bottom: 12px; }
+    .pill-usage { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .direct-dx-card { border: 1.5px solid #0f766e; background: #f0fdfa; }
+    .card h3 { margin: 12px 0 6px; font-size: 0.95rem; color: #1f2937; }
+    .card h3:first-child { margin-top: 0; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 6px 0 3px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    textarea { min-height: 65px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 0.96rem; font-weight: 700; cursor: pointer; background: #0f4c81; color: #fff; margin-top: 8px; touch-action: manipulation; }
+    .btn-direct { background: #0f766e; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 8px 12px; border-radius: 20px; border: 1px solid #94a3b8; background: #fff; font-size: 0.85rem; cursor: pointer; touch-action: manipulation; }
+    .chip.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .badge-direct { background: #ccfbf1; color: #0f766e; }
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .plan-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #fff; }
+    ul { margin: 6px 0 12px; padding-left: 18px; }
+    li { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.4; }
+    .note-warn { font-size: 0.78rem; color: #6b7280; margin-top: 10px; }
+    .cc-tag { font-size: 0.82rem; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.86rem; }
+    .teach-box { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+    .final-dx-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+    .lock-banner { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .export-box { background: #111827; color: #f9fafb; border-radius: 8px; padding: 10px; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; margin-top: 8px; }
+    .copy-status { font-size: 0.84rem; color: #065f46; font-weight: 700; margin-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .nav-tabs, .top-bar .pill-usage, #step4 .btn, .copy-status { display: none !important; }
+      .app { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div>
+        <h1>STG 4th Ed. Clinical CDS App</h1>
+        <div class="sub">Web + App Ready • Ethiopian STG 4th Edition Teaching & Clinical Decision Support</div>
+      </div>
+      <div id="usagePill" class="pill-usage">Cases Completed: 0</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchView('clinicalView', this)">Clinical Workflow</button>
+      <button type="button" class="tab-btn" onclick="switchView('subView', this)">Usage & Billing</button>
+      <button type="button" class="tab-btn" onclick="switchView('adminView', this)">Owner Update</button>
+    </div>
+
+    <div id="clinicalView" class="view active">
+      <div id="step1" class="step active">
+        <span class="badge">Page 1 • Full Case Input OR 2-Page Direct Diagnosis</span>
+
+        <div class="card">
+          <h3>1. Patient Demographics & Ward (Optional)</h3>
+          <div class="row">
+            <div><label for="age">Age (Optional)</label><input id="age" type="text" placeholder="e.g. 26 or 4 months" /></div>
+            <div><label for="weight">Weight kg (Optional)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 55 or 12" /></div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="sex">Sex (Optional)</label>
+              <select id="sex">
+                <option value="">Not specified</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+              </select>
+            </div>
+            <div>
+              <label for="ward">Ward / Section (Optional)</label>
+              <select id="ward">
+                <option value="">Auto / All Wards</option>
+                <option value="medical">Medical & GI/Hepato/Heme/Cardio/Endocrine</option>
+                <option value="surgical">Surgical & Trauma</option>
+                <option value="pediatrics">Pediatrics & Neonatal</option>
+                <option value="gynecology">Gynecology & Obstetrics</option>
+                <option value="psychiatry">Psychiatry</option>
+                <option value="oral_dental">11. Oral & Dental</option>
+                <option value="palliative">20. Palliative Care</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Vital Signs (Optional if using Direct Diagnosis)</h3>
+          <div class="row">
+            <div><label for="bp">BP (mmHg)</label><input id="bp" type="text" placeholder="e.g. 110/70" /></div>
+            <div><label for="pr">PR</label><input id="pr" type="text" placeholder="88" /></div>
+          </div>
+          <div class="row">
+            <div><label for="rr">RR</label><input id="rr" type="text" placeholder="16" /></div>
+            <div><label for="temp">Temp (°C)</label><input id="temp" type="text" placeholder="36.8" /></div>
+          </div>
+          <div><label for="spo2">SpO2 (%)</label><input id="spo2" type="text" placeholder="96" /></div>
+        </div>
+
+        <div class="card">
+          <h3>3. Chief Complaint & Duration (For 4-Page Guided Flow)</h3>
+          <label for="cc">ዋና የህመም ቅሬታ (Chief Complaint)</label>
+          <textarea id="cc" placeholder="ለምሳሌ፡ Leishmaniasis, Dyspepsia, PUD, GERD, GI Bleeding, Hepatitis, Cirrhosis, Cholecystitis, Liver Abscess, Acute Pancreatitis, Anemia, Thrombocytopenia, VTE, Leukemia, Lymphoma"></textarea>
+          <label for="ccDuration">የህመሙ ቆይታ (Duration)</label>
+          <input id="ccDuration" type="text" placeholder="ለምሳሌ፡ 2 days, 1 week" />
+          <button type="button" class="btn" id="step1NextBtn" onclick="goStep2(); return false;">Chief Complaint / Vitals Enter →</button>
+        </div>
+
+        <div class="card direct-dx-card">
+          <h3>4. Direct Diagnosis (2-Page Shortcut — Skip Full Chief Complaint & Vitals)</h3>
+          <p style="font-size:0.8rem;color:#115e59;margin:0 0 6px;">በአምስቱ ዋርዶች (Medical፣ Surgical፣ Pediatrics፣ Obs/Gyn፣ Psychiatry) ውስጥ ያለ ማንኛውንም Diagnosis እዚህ ሲያስገቡ፣ በቀጥታ ወደ <strong>Page 2 (Treatment & Non-Pharmacological Care)</strong> ይሄዳል።</p>
+          <label for="directDiagnosis">የራስዎ Diagnosis (Enter Diagnosis Directly)</label>
+          <input id="directDiagnosis" type="text" placeholder="ለምሳሌ፡ Leishmaniasis, Dyspepsia, PUD, GERD, GI Bleeding, Hepatitis, Cirrhosis, Cholecystitis, Liver Abscess, Acute Pancreatitis, Anemia, Thrombocytopenia, VTE, Leukemia, Lymphoma" />
+          <label for="directDuration">ቆይታ / Notes (Optional)</label>
+          <input id="directDuration" type="text" placeholder="ለምሳሌ፡ 3 days, acute, adult..." />
+          <button type="button" class="btn btn-direct" id="directDxEnterBtn" onclick="goDirectPage2(); return false;">Direct Diagnosis Enter → (Page 2)</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step">
+        <span class="badge">Step 2 of 4 • Characterizing & Associated Signs/Symptoms</span>
+        <div class="card">
+          <div id="ccContextBanner" class="cc-tag"></div>
+          <h3>የተመረጡ Signs & Symptoms ቀጥታ ወደ Diagnosis ይመራሉ — ምልክቶችን ምረጥ (Click)</h3>
+          <div id="symptomChips" class="chips"></div>
+        </div>
+        <button type="button" class="btn" onclick="goStep3(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back</button>
+      </div>
+
+      <div id="step3" class="step">
+        <span class="badge">Step 3 of 4 • Related Investigations (Multi-Select Enabled)</span>
+        <div class="card">
+          <div id="invContextBanner" class="cc-tag"></div>
+          <h3>ከዚህ Chief Complaint እና Signs/Symptoms ጋር የተያያዙ ምርመራዎች</h3>
+          <p style="font-size:0.8rem;color:#4b5563;margin:0;">በእያንዳንዱ ምርመራ ውስጥ ሁለትና ከዚያ በላይ ውጤቶችን (chips) በአንድ ጊዜ መምረጥ ይችላሉ፤ ውጤት ያስገቡ ወይም በ <code>None</code> ይተዉ። ተጨማሪ ነጠላ ምርመራ ቢያስፈልግዎ ከታች ይጨምሩ።</p>
+        </div>
+        <div id="investigationList"></div>
+        <div class="card">
+          <h3>ተጨማሪ ነጠላ ምርመራ ጨምር (Optional)</h3>
+          <select id="extraInvSelect">
+            <option value="">-- Select additional single investigation --</option>
+          </select>
+          <button type="button" class="btn btn-secondary" onclick="addExtraInvestigation(); return false;">+ Add Investigation</button>
+        </div>
+        <button type="button" class="btn" onclick="goStep4(); return false;">Enter →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step2'); return false;">← Back</button>
+      </div>
+
+      <div id="step4" class="step">
+        <span id="step4Badge" class="badge">Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary</span>
+        <div class="card" id="finalSummary"></div>
+        <button type="button" class="btn" onclick="copySummaryText(); return false;">Copy Clinical Summary</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print(); return false;">Print / Save PDF</button>
+        <p id="copyStatusMsg" class="copy-status"></p>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1'); return false;">← Back to Page 1</button>
+        <button type="button" class="btn" onclick="resetApp(); return false;">New Patient Case</button>
+      </div>
+    </div>
+
+    <div id="subView" class="view">
+      <div class="card">
+        <h3>Usage-Based & Subscription Plans (ETB • Chapa / Telebirr)</h3>
+        <p id="usageDetailText" style="font-size:0.86rem;color:#374151;"></p>
+        <div class="plan-grid">
+          <div class="plan-box"><strong>Case Pack (25 Cases)</strong><br/>Usage Metered • 100 ETB<button type="button" class="btn" onclick="selectPlan('Case Pack (25 Cases — 100 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Weekly Pass</strong><br/>7 Days • 150 ETB<button type="button" class="btn" onclick="selectPlan('Weekly Pass (7 Days — 150 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Monthly Plan</strong><br/>30 Days • 450 ETB<button type="button" class="btn" onclick="selectPlan('Monthly Plan (30 Days — 450 ETB)')">Select</button></div>
+          <div class="plan-box"><strong>Annual Plan</strong><br/>365 Days • 4,000 ETB<button type="button" class="btn" onclick="selectPlan('Annual Plan (365 Days — 4,000 ETB)')">Select</button></div>
+        </div>
+        <p id="planStatus" style="margin-top:10px;font-size:0.88rem;color:#0369a1;"></p>
+        <p class="note-warn">For enforced per-use billing and payment verification across all users, connect a backend service (/api/subscriptions/checkout & /api/usage/consume) with Chapa or Telebirr webhooks.</p>
+      </div>
+    </div>
+
+    <div id="adminView" class="view">
+      <div class="card">
+        <h3>Owner-Only STG 4th Edition Update Format</h3>
+        <div id="ownerLockSection">
+          <div class="lock-banner"><strong>Owner Access Protected:</strong> Enter your Owner PIN to unlock STG 4th Edition updates and export format. (Initial PIN: <code>2026</code> — you can change it once unlocked.)</div>
+          <label for="ownerPinInput">Owner PIN</label>
+          <input id="ownerPinInput" type="password" placeholder="Enter Owner PIN" />
+          <button type="button" class="btn" onclick="unlockOwnerPanel()">Unlock Owner Panel</button>
+          <p id="ownerLockMsg" style="margin-top:8px;font-size:0.86rem;color:#b91c1c;"></p>
+        </div>
+
+        <div id="ownerEditorSection" style="display:none;">
+          <p style="font-size:0.84rem;color:#065f46;font-weight:700;">Owner Mode Unlocked</p>
+          <label for="admWard">Ward / Section</label>
+          <select id="admWard">
+            <option value="medical">Medical & GI/Hepato/Heme/Cardio/Endocrine</option>
+            <option value="surgical">Surgical & Trauma</option>
+            <option value="pediatrics">Pediatrics & Neonatal</option>
+            <option value="gynecology">Gynecology & Obstetrics</option>
+            <option value="psychiatry">Psychiatry</option>
+            <option value="oral_dental">11. Oral & Dental</option>
+            <option value="palliative">20. Palliative Care</option>
+          </select>
+          <label for="admTitle">Section / Condition Title</label>
+          <input id="admTitle" type="text" placeholder="e.g. Updated STG 4th Ed. Protocol Title" />
+          <label for="admNote">First-Line / Second-Line / Surgical / Care Note</label>
+          <textarea id="admNote" placeholder="Enter STG 4th Edition update note..."></textarea>
+          <button type="button" class="btn" onclick="saveAdminStg()">Save & Generate Update Format</button>
+          <p id="adminMsg" style="margin-top:8px;font-size:0.88rem;color:#047857;"></p>
+
+          <label for="newOwnerPin">Change Owner PIN (Optional)</label>
+          <input id="newOwnerPin" type="text" placeholder="Enter new Owner PIN (e.g. 8899)" />
+          <button type="button" class="btn btn-secondary" onclick="changeOwnerPin()">Update Owner PIN</button>
+          <button type="button" class="btn btn-secondary" onclick="lockOwnerPanel()">Lock Owner Panel</button>
+
+          <h3>Structured Update Format (For Global Release / Documentation)</h3>
+          <div id="updateExportSnippet" class="export-box">No custom update generated yet. Fill Title & Note above and click "Save & Generate Update Format".</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALL_SINGLE_INVESTIGATIONS = [
+      { id: "ob_bp", name: "Obstetric BP", options: ["None", "Low BP / Hypotension", "High BP (≥140/90 mmHg)", "Severe High BP (≥160/110 mmHg)", "Normal BP"], placeholder: "Blank space: Enter BP value (e.g. 85/55 or 165/110 mmHg)..." },
+      { id: "urine_protein", name: "Urine Protein (Proteinuria)", options: ["None", "Positive (+1 to +3)", "Trace", "Negative"], placeholder: "Blank space: Dipstick / 24h protein note..." },
+      { id: "ob_ultrasound", name: "Obstetric / Pelvic Ultrasound", options: ["None", "Retained placental tissue", "Uterine atony / subinvolution", "Placenta previa / abruption", "Adnexal / Ectopic / Intrauterine / Multiple or Molar finding", "Normal"], placeholder: "Blank space: Ultrasound finding / GA / FHR..." },
+      { id: "cbc", name: "CBC / Coagulation / Platelets", options: ["None", "Elevated WBC / Blast or Leukocytosis", "Low Hb (Anemia)", "Thrombocytopenia (Low Platelets)", "High Hb", "Normal"], placeholder: "Blank space: Hb (g/dL), WBC, Platelets, PT/INR, smear..." },
+      { id: "rvs", name: "RVS / HIV", options: ["None", "Positive", "Negative", "Indeterminate"], placeholder: "Blank space: Enter numeric value / CD4 / Viral load / note..." },
+      { id: "malaria", name: "Malaria Test", options: ["None", "Plasmodium falciparum", "Plasmodium vivax", "Mixed (P. falciparum + P. vivax)", "Negative"], placeholder: "Blank space: Parasite density / RDT note..." },
+      { id: "ketones", name: "Ketones / Osmolality / Amylase-Lipase", options: ["None", "Ketone Positive (+)", "Elevated Amylase / Lipase", "High Osmolality / Dehydration", "Negative"], placeholder: "Blank space: Ketones / Amylase / Lipase / Osmolality..." },
+      { id: "rbg", name: "RBG / Glucose & HbA1c", options: ["None", "Low Glucose (Hypoglycemia)", "High Glucose (Hyperglycemia)", "Elevated HbA1c", "Normal"], placeholder: "Blank space: Enter RBG (mg/dL), FBG, or HbA1c..." },
+      { id: "lipid_panel", name: "Lipid Profile", options: ["None", "High LDL-C", "High Triglycerides", "Low HDL-C", "Mixed Dyslipidemia", "Normal"], placeholder: "Blank space: Total Chol, LDL, HDL, Triglycerides..." },
+      { id: "calcium_bone", name: "Serum Calcium / Vitamin D / Bone Panel", options: ["None", "Low Calcium (Hypocalcemia)", "High Calcium (Hypercalcemia)", "Low Vitamin D / Bone Loss", "Normal"], placeholder: "Blank space: Calcium, Phosphate, PTH, Vit D, DEXA..." },
+      { id: "bilirubin", name: "Serum Bilirubin & Viral Hepatitis Serology", options: ["None", "Elevated Bilirubin (Jaundice)", "HBsAg / Anti-HCV / HAV-HEV Positive", "Normal"], placeholder: "Blank space: Total/Direct Bilirubin, HBsAg, Anti-HCV, HAV/HEV..." },
+      { id: "cxr", name: "Chest X-Ray & Echo", options: ["None", "Infiltrate", "Consolidation", "Pleural Effusion", "Cardiomegaly / Valvular or Vegetation finding", "Normal"], placeholder: "Blank space: CXR / Echocardiography finding..." },
+      { id: "ecg", name: "ECG", options: ["None", "Atrial Fibrillation / Flutter / SVT", "Ventricular Arrhythmia / Conduction Block", "ST-segment change / Ischemia", "Normal"], placeholder: "Blank space: ECG rate / rhythm / intervals / ST-T..." },
+      { id: "brain_ct", name: "Brain CT", options: ["None", "Ischemic infarct", "Hemorrhagic lesion", "Normal"], placeholder: "Blank space: Brain CT finding..." },
+      { id: "sputum_tb", name: "Sputum AFB / GeneXpert", options: ["None", "MTB Detected / AFB Positive", "Negative"], placeholder: "Blank space: GeneXpert / AFB / RIF status..." },
+      { id: "renal_rft", name: "RFT (Creatinine / Urea / Electrolytes)", options: ["None", "Elevated Creatinine / Urea", "Electrolyte abnormality (K+/Na+)", "Normal"], placeholder: "Blank space: Creatinine, Urea, Na+, K+, eGFR..." },
+      { id: "hepatic_lft", name: "LFT (AST / ALT / Albumin / INR)", options: ["None", "Elevated AST / ALT", "Low Albumin / High INR (Cirrhosis/Liver dysfunction)", "Normal"], placeholder: "Blank space: AST, ALT, ALP, Albumin, INR..." },
+      { id: "thyroid_tsh", name: "Thyroid Panel (TSH / Free T4 / T3)", options: ["None", "High TSH / Low T4", "Low TSH / High T4 or T3", "Goiter / Nodule on Ultrasound", "Normal"], placeholder: "Blank space: TSH, Free T4, Free T3, Neck US..." },
+      { id: "stool", name: "Stool Examination & Occult Blood", options: ["None", "Melena / Occult Blood / Hematochezia", "Giardia / Entamoeba / Helminths / Cysts", "RBCs / Mucus / Pus cells", "Normal"], placeholder: "Blank space: Stool microscopy / occult blood / appearance..." },
+      { id: "urinalysis", name: "Urinalysis & Blood Cultures", options: ["None", "WBC / Leukocytes / Nitrites positive (UTI)", "Glucose & Ketones positive", "Blood culture positive", "Proteinuria", "Normal"], placeholder: "Blank space: Urinalysis / Blood culture result..." },
+      { id: "surg_imaging", name: "Abdominal / Scrotal / Limb Ultrasound, CT or Doppler", options: ["None", "Gallstones / Cholecystitis / Biliary dilation", "Ascites / Cirrhosis / Liver Abscess / Pancreatitis", "DVT / VTE / Scrotal / Bowel / Mass", "Normal"], placeholder: "Blank space: Abdominal/Pelvic/Scrotal/Limb US/CT/Doppler note..." }
+    ];
+
+    const wardGuides = {
+      medical: {
+        symptoms: [
+          "Prolonged fever / splenomegaly / hepatomegaly / pancytopenia or weight loss (Visceral Leishmaniasis / Kala-azar)",
+          "Chronic painless/ulcerated skin lesion or nodule in endemic area (Cutaneous Leishmaniasis)",
+          "Epigastric pain / burning / early satiety / bloating / reflux / heartburn (Dyspepsia / PUD / GERD)",
+          "Hematemesis / coffee-ground emesis / melena / hematochezia / bleeding per rectum (GI Bleeding)",
+          "Nausea / vomiting / chronic diarrhea / constipation / hemorrhoids or anal pain/bleeding (GI & Anorectal)",
+          "Jaundice / dark urine / right upper quadrant pain / fever / ascites / confusion / edema (Hepatitis / Cirrhosis / Biliary / Liver Abscess / Pancreatitis)",
+          "Pallor / fatigue / dizziness / petechiae / easy bruising / bleeding / lymphadenopathy / splenomegaly (Anemia / Thrombocytopenia / Heme Malignancy / Leukemia / Lymphoma)",
+          "Unilateral leg swelling or calf pain / sudden pleuritic chest pain or dyspnea (DVT / VTE / PE)",
+          "Palpitations / fast or irregular heartbeat / dyspnea / orthopnea / ankle edema / high BP / chest pain (Cardio STG 4.1–4.7)",
+          "Polyuria / Polydipsia / Weight loss / Fruity breath / Deep rapid breathing / Hypoglycemia / Thyroid / Adrenal / Mineral-Bone (Endocrine STG 5.1–5.5)",
+          "Acute confusion / fluctuating attention / agitation / disorientation (Delirium)"
+        ]
+      },
+      surgical: {
+        symptoms: [
+          "Right upper quadrant pain / biliary colic / fever / Murphy sign / jaundice (Cholelithiasis / Cholecystitis)",
+          "RUQ pain / fever / tender hepatomegaly / nausea (Liver Abscess)",
+          "Severe epigastric pain radiating to back / nausea / vomiting / guarding (Acute Pancreatitis)",
+          "Anal bleeding / prolapsing mass / painful anal fissure / perianal abscess or fistula (Anorectal Disorders)",
+          "Diffuse or severe abdominal pain / guarding / rebound / rigidity / fever (Peritonitis / Acute abdomen)",
+          "Painless or reducible/transilluminating scrotal swelling (Hydrocele)",
+          "Vomiting / abdominal distension / obstipation / irreducible groin or abdominal lump (Hernia/Obstruction/Constipation)",
+          "Limb pain / deformity / swelling / inability to bear weight (Fracture/Dislocation)",
+          "Burns / trauma / active bleeding"
+        ]
+      },
+      pediatrics: {
+        symptoms: [
+          "Prolonged fever / splenomegaly / poor feeding / pallor / wasting in endemic area (Pediatric Visceral Leishmaniasis)",
+          "Poor feeding / lethargy / irritability / low blood sugar (Pediatric Hypoglycemia)",
+          "Accidental ingestion of medication / chemical / poison / vomiting or altered mental status (Poisoning)",
+          "Sudden choking / gagging / cough / stridor / wheeze / cyanosis (Foreign body aspiration)",
+          "Neonatal poor feeding / poor suck / lethargy / hypothermia or fever",
+          "Neonatal jaundice (yellow skin/sclera/palms-soles)",
+          "Fast breathing / chest indrawing / nasal flaring / grunting",
+          "Vomiting / diarrhea / sunken eyes / poor skin turgor / dehydration",
+          "Convulsions / neck stiffness / bulging fontanelle",
+          "Severe wasting / edema (MUAC / SAM signs)"
+        ]
+      },
+      gynecology: {
+        symptoms: [
+          "Persistent/intractable vomiting in pregnancy / weight loss / ketonuria / dehydration (Hyperemesis Gravidarum / HEG)",
+          "Vaginal bleeding / abdominal cramping / passed tissue / missed period (Abortion / APH / Ectopic / Molar)",
+          "Headache / blurred vision / epigastric pain / high BP",
+          "Postpartum vaginal bleeding / uterine atony / retained tissue",
+          "Antepartum vaginal bleeding / abdominal pain",
+          "Postpartum fever / foul lochia / uterine tenderness (Puerperal sepsis)",
+          "Lower abdominal/pelvic pain / vaginal discharge / dysuria (PID/STI)",
+          "Dysmenorrhea / abnormal uterine bleeding"
+        ]
+      },
+      psychiatry: {
+        symptoms: [
+          "Acute fluctuating confusion / inattention / altered consciousness / sleep-wake reversal (Delirium)",
+          "Hallucinations / Delusions / Disorganized speech or behavior (Schizophrenia / Psychosis)",
+          "Low mood / Anhedonia / Hopelessness / Suicidal ideation (Depression)",
+          "Elevated or irritable mood / Decreased need for sleep / Grandiosity (Mania / Bipolar)",
+          "Anxiety / Panic / Restlessness / Phobia",
+          "Insomnia / Decreased need for sleep",
+          "Tremors / Sweating / Agitation / Alcohol or substance withdrawal or delirium",
+          "Suicidal ideation / Risk"
+        ]
+      },
+      oral_dental: {
+        symptoms: [
+          "Toothache / thermal or sweet sensitivity / tooth decay / cavity (Dental caries / Pulpitis)",
+          "Facial/gum/jaw swelling / pus / throbbing pain / fever (Dental abscess / Pericoronitis)",
+          "Red, swollen, or bleeding gums / bad breath / loose teeth (Gingivitis / Periodontitis)",
+          "Painful mouth/tongue/cheek ulcer or white patches/plaques (Oral ulcer / Aphthous / Oral candidiasis)",
+          "Knocked-out, loosened, or fractured tooth after trauma (Dental trauma / Tooth fracture)",
+          "Non-healing oral ulcer/mass / persistent mouth pain / difficulty chewing or swallowing (Oral cancer)"
+        ]
+      },
+      palliative: {
+        symptoms: ["Pain (mild/moderate/severe)", "Fever", "Respiratory symptoms (dyspnea/secretions)", "GI symptoms (nausea/vomiting/constipation)", "Urinary symptoms (retention/dysuria)", "Skin problems (wound/pressure/itch)", "Infection signs", "Neuropsychiatric (delirium/anxiety/depression)", "Psychosocial distress", "Spiritual care needs", "End-of-life comfort needs"]
+      }
+    };
+
+    const STORAGE_KEY = "stg4_custom_ward_updates_v1";
+    const PIN_KEY = "stg4_owner_pin_v1";
+    const USAGE_KEY = "stg4_cases_completed_v1";
+
+    let customWardUpdates = {};
+    let ownerPin = "2026";
+    let casesCompleted = 0;
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) customWardUpdates = JSON.parse(saved);
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (savedPin) ownerPin = savedPin;
+      const savedUsage = localStorage.getItem(USAGE_KEY);
+      if (savedUsage) casesCompleted = parseInt(savedUsage, 10) || 0;
+    } catch (e) {}
+
+    const state = {
+      demographics: null,
+      vitals: {},
+      cc: "",
+      ccDuration: "",
+      directDiagnosis: "",
+      isDirectTwoPage: false,
+      symptoms: new Set(),
+      invResults: {},
+      invCustomNotes: {},
+      extraInvIds: new Set(),
+      caseCountedThisRun: false
+    };
+
+    function getInvNameById(invId) {
+      const found = ALL_SINGLE_INVESTIGATIONS.find(i => i.id === invId);
+      return found ? found.name : invId;
+    }
+
+    function formatDurationClean(dur) {
+      if (!dur) return "";
+      return String(dur).replace(/,\s*/g, " ").trim();
+    }
+
+    function getSelectedInvArray(invId) {
+      const val = state.invResults[invId];
+      if (Array.isArray(val) && val.length) return val;
+      if (typeof val === "string" && val && val !== "None") return [val];
+      return ["None"];
+    }
+
+    function flattenInvText(invObj) {
+      const items = [];
+      Object.entries(invObj || {}).forEach(([k, v]) => {
+        const label = getInvNameById(k);
+        const arr = Array.isArray(v) ? v : (v ? [v] : []);
+        arr.forEach(opt => {
+          if (opt && opt !== "None") items.push(`${label}: ${opt}`);
+        });
+      });
+      return items.join(" | ");
+    }
+
+    function renderUsageUI() {
+      const pill = document.getElementById("usagePill");
+      if (pill) pill.textContent = `Cases Completed: ${casesCompleted}`;
+      const detail = document.getElementById("usageDetailText");
+      if (detail) detail.textContent = `Current session/device usage count: ${casesCompleted} clinical case(s) completed. Choose a usage pack or subscription plan below.`;
+    }
+
+    function parseBP(bpStr) {
+      if (!bpStr) return null;
+      const m = bpStr.match(/(\d{2,3})\s*\/\s*(\d{2,3})/);
+      if (!m) return null;
+      return { sbp: parseInt(m[1], 10), dbp: parseInt(m[2], 10) };
+    }
+
+    function parseNum(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : null;
+    }
+
+    function hasWord(text, word) {
+      return new RegExp(`\\b${word}\\b`, "i").test(text || "");
+    }
+
+    function isLeishmaniasisCase(text) {
+      return (text || "").toLowerCase().includes("leishman") || hasWord(text, "kala-azar") || hasWord(text, "kalaazar") || hasWord(text, "vl") || hasWord(text, "cl");
+    }
+
+    function isOralDentalCase(text, wardKey) {
+      return wardKey === "oral_dental" ||
+        text.includes("oral") || text.includes("dental") || text.includes("tooth") || text.includes("teeth") ||
+        text.includes("caries") || text.includes("pulpitis") || text.includes("gingivit") || text.includes("periodont") ||
+        text.includes("pericoron") || text.includes("aphthous") || text.includes("candidiasis") || text.includes("thrush") ||
+        text.includes("gum") || text.includes("jaw");
+    }
+
+    function isPsychiatryCase(text, wardKey) {
+      if (isLeishmaniasisCase(text)) return false;
+      if (text.includes("delirium")) return false;
+      return wardKey === "psychiatry" ||
+        text.includes("schizophren") || text.includes("psychos") || text.includes("psychotic") ||
+        text.includes("schizoaffective") || text.includes("depress") || text.includes("bipolar") ||
+        hasWord(text, "mania") || text.includes("manic") || text.includes("anxiety") ||
+        text.includes("panic") || text.includes("hallucinat") || text.includes("delusion") ||
+        text.includes("suicid") || text.includes("withdrawal") || text.includes("psychiatr");
+    }
+
+    function generateCharacterizingSymptoms(ccText, wardKey, vitals) {
+      const c = (ccText || "").toLowerCase();
+      const bp = parseBP(vitals?.bp || "");
+      const generated = [];
+
+      if (isLeishmaniasisCase(c)) {
+        generated.push(
+          "Prolonged fever / splenomegaly / hepatomegaly / pancytopenia / weight loss / anemia (Visceral Leishmaniasis / Kala-azar)",
+          "Chronic papular, nodular, or ulcerated skin lesion / post-kala-azar dermal leishmaniasis (Cutaneous / PKDL)"
+        );
+      }
+
+      if (c.includes("gi bleed") || c.includes("gastrointestinal bleed") || c.includes("hematemesis") || c.includes("melena") || c.includes("hematochezia") || hasWord(c, "ugib") || hasWord(c, "lgib")) {
+        generated.push(
+          "Hematemesis / coffee-ground vomiting / melena (Upper GI Bleeding)",
+          "Hematochezia / bright red blood per rectum / dizziness / tachycardia / hypotension (Lower or severe GI Bleeding)"
+        );
+      }
+      if (c.includes("anorectal") || c.includes("hemorrhoid") || c.includes("haemorrhoid") || c.includes("fissure") || c.includes("fistula") || c.includes("proctit") || c.includes("anal")) {
+        generated.push(
+          "Painless or bright-red bleeding with defecation / prolapsing anal cushion (Hemorrhoids)",
+          "Sharp anal pain during/after defecation / perianal abscess or discharge or fistula (Anal fissure / Abscess / Fistula)"
+        );
+      }
+      if (c.includes("constipat")) {
+        generated.push(
+          "Infrequent stools (<3/week) / hard lumpy stools / straining / incomplete evacuation (Constipation)",
+          "Abdominal bloating / discomfort / check red flags (weight loss, anemia, blood in stool, obstruction)"
+        );
+      }
+      if (c.includes("chronic diarrhea") || c.includes("chronic diarrhoea") || c.includes("persistent diarrhea")) {
+        generated.push(
+          "Loose/watery or greasy/steatorrheic stools lasting ≥2–4 weeks (Chronic Diarrhea)",
+          "Weight loss / nutritional deficiency / malabsorption / HIV or inflammatory/infectious clues"
+        );
+      }
+      if (c.includes("nausea") || c.includes("vomit")) {
+        generated.push(
+          "Nausea / retching / vomiting / epigastric or abdominal discomfort",
+          "Dehydration / electrolyte disturbance / inability to keep fluids down / red flags (bleeding, severe pain, neurologic/headache)"
+        );
+      }
+      if (c.includes("cirrhosis") || c.includes("portal hypertension") || c.includes("ascites") || c.includes("encephalopath")) {
+        generated.push(
+          "Abdominal distension / ascites / ankle edema / jaundice / spider nevi / splenomegaly (Cirrhosis & Portal Hypertension)",
+          "Altered consciousness / asterixis / hepatic encephalopathy or GI bleeding / SBP signs"
+        );
+      }
+      if (c.includes("cholelithiasis") || c.includes("gallstone") || c.includes("gall stone") || c.includes("cholecystit") || c.includes("biliary")) {
+        generated.push(
+          "Right upper quadrant pain / biliary colic after fatty meals / nausea or vomiting (Cholelithiasis / Cholecystitis)",
+          "Fever / Murphy sign / right shoulder tip pain / jaundice or cholangitis signs"
+        );
+      }
+      if (c.includes("liver abscess") || c.includes("hepatic abscess")) {
+        generated.push(
+          "Fever / chills / right upper quadrant pain / tender hepatomegaly / anorexia or weight loss (Liver Abscess)",
+          "Jaundice / nausea / vomiting / amebic or pyogenic infection clues"
+        );
+      }
+      if (c.includes("pancreatit")) {
+        generated.push(
+          "Severe acute epigastric pain radiating to the back / persistent nausea and vomiting (Acute Pancreatitis)",
+          "Epigastric tenderness / abdominal distension / gallstone or alcohol or metabolic/drug history"
+        );
+      }
+      if (c.includes("hepatit")) {
+        generated.push(
+          "Jaundice / scleral icterus / dark urine / pale stools / fatigue / anorexia / RUQ discomfort (Hepatitis)",
+          "Fever / nausea / vomiting / viral exposure (A, B, C, E) or drug/alcohol history"
+        );
+      }
+      if (c.includes("thrombocytopen") || hasWord(c, "itp")) {
+        generated.push(
+          "Petechiae / purpura / easy bruising / mucosal or gum bleeding / epistaxis or menorrhagia (Thrombocytopenia)",
+          "Low platelet count on CBC / check for bleeding severity, medications, infections, or autoimmune/hematologic causes"
+        );
+      }
+      if (c.includes("transfusion")) {
+        generated.push(
+          "Fever / chills / rigors / urticaria or rash / dyspnea / flank or chest pain / hypotension during or after transfusion (Transfusion Reaction)",
+          "Check vital signs, stop transfusion immediately if reaction suspected, verify blood unit/ID, and evaluate hemolysis/anaphylaxis/TACO/TRALI"
+        );
+      }
+      if (hasWord(c, "vte") || c.includes("venous thromboembol") || hasWord(c, "pe") || c.includes("pulmonary embol")) {
+        generated.push(
+          "Unilateral leg swelling / calf pain, warmth, or tenderness (DVT / VTE)",
+          "Sudden dyspnea / pleuritic chest pain / tachypnea / tachycardia / hypoxia (Pulmonary Embolism)"
+        );
+      }
+      if (c.includes("leukemia") || c.includes("lymphoma") || c.includes("hematologic malignan") || c.includes("malignanc")) {
+        generated.push(
+          "Fatigue / pallor / recurrent infections / fever / night sweats / unexplained weight loss (Hematologic Malignancy / Leukemia / Lymphoma)",
+          "Painless lymphadenopathy / hepatosplenomegaly / bruising or bleeding / abnormal WBC or blast/lymphocyte count"
+        );
+      }
+
+      const wardSyms = (wardGuides[wardKey] || wardGuides.medical).symptoms;
+      wardSyms.forEach(s => {
+        if (!generated.includes(s)) generated.push(s);
+      });
+
+      return generated.slice(0, 12);
+    }
+
+    function generateRelevantInvestigations(ccText, wardKey, symArr) {
+      const combined = `${ccText} ${symArr.join(" ")}`.toLowerCase();
+      const neededIds = [];
+      const addId = id => {
+        if (!neededIds.includes(id)) neededIds.push(id);
+      };
+
+      if (isLeishmaniasisCase(combined)) {
+        addId("cbc");
+        addId("surg_imaging");
+        addId("malaria");
+        addId("rvs");
+      }
+
+      if (combined.includes("gi bleed") || combined.includes("gastrointestinal bleed") || combined.includes("hematemesis") || combined.includes("melena") || combined.includes("hematochezia") || hasWord(combined, "ugib") || hasWord(combined, "lgib")) {
+        addId("cbc");
+        addId("stool");
+        addId("hepatic_lft");
+        addId("renal_rft");
+      }
+      if (combined.includes("anorectal") || combined.includes("hemorrhoid") || combined.includes("haemorrhoid") || combined.includes("fissure") || combined.includes("fistula") || combined.includes("proctit")) {
+        addId("cbc");
+        addId("stool");
+        addId("surg_imaging");
+      }
+      if (combined.includes("constipat") || combined.includes("chronic diarrhea") || combined.includes("chronic diarrhoea") || combined.includes("persistent diarrhea")) {
+        addId("stool");
+        addId("cbc");
+        addId("thyroid_tsh");
+        addId("rvs");
+      }
+      if (combined.includes("nausea") || combined.includes("vomit")) {
+        addId("rbg");
+        addId("ketones");
+        addId("renal_rft");
+        addId("hepatic_lft");
+      }
+      if (combined.includes("cirrhosis") || combined.includes("portal hypertension") || combined.includes("ascites") || combined.includes("encephalopath")) {
+        addId("hepatic_lft");
+        addId("bilirubin");
+        addId("surg_imaging");
+        addId("cbc");
+        addId("renal_rft");
+      }
+      if (combined.includes("cholelithiasis") || combined.includes("gallstone") || combined.includes("gall stone") || combined.includes("cholecystit") || combined.includes("biliary")) {
+        addId("surg_imaging");
+        addId("hepatic_lft");
+        addId("bilirubin");
+        addId("cbc");
+      }
+      if (combined.includes("liver abscess") || combined.includes("hepatic abscess")) {
+        addId("surg_imaging");
+        addId("hepatic_lft");
+        addId("bilirubin");
+        addId("cbc");
+        addId("stool");
+      }
+      if (combined.includes("pancreatit")) {
+        addId("ketones");
+        addId("surg_imaging");
+        addId("rbg");
+        addId("calcium_bone");
+        addId("renal_rft");
+      }
+      if (combined.includes("hepatit")) {
+        addId("bilirubin");
+        addId("hepatic_lft");
+        addId("cbc");
+        addId("rvs");
+      }
+      if (combined.includes("thrombocytopen") || hasWord(combined, "itp")) {
+        addId("cbc");
+        addId("rvs");
+        addId("hepatic_lft");
+      }
+      if (combined.includes("transfusion")) {
+        addId("cbc");
+        addId("bilirubin");
+        addId("urinalysis");
+        addId("renal_rft");
+      }
+      if (hasWord(combined, "vte") || combined.includes("venous thromboembol") || hasWord(combined, "pe") || combined.includes("pulmonary embol") || combined.includes("dvt") || combined.includes("deep vein")) {
+        addId("surg_imaging");
+        addId("cxr");
+        addId("ecg");
+        addId("cbc");
+      }
+      if (combined.includes("leukemia") || combined.includes("lymphoma") || combined.includes("hematologic malignan")) {
+        addId("cbc");
+        addId("surg_imaging");
+        addId("hepatic_lft");
+        addId("renal_rft");
+      }
+
+      if (!neededIds.length) {
+        addId("cbc");
+        addId("rbg");
+        addId("urinalysis");
+      }
+
+      state.extraInvIds.forEach(id => addId(id));
+
+      return ALL_SINGLE_INVESTIGATIONS.filter(inv => neededIds.includes(inv.id));
+    }
+
+    function buildSafetyAlerts(vitals, demo, text) {
+      const alerts = [];
+      const bp = parseBP(vitals?.bp || "");
+      const pr = parseNum(vitals?.pr || "");
+      const rr = parseNum(vitals?.rr || "");
+      const temp = parseNum(vitals?.temp || "");
+      const spo2 = parseNum(vitals?.spo2 || "");
+
+      if (isLeishmaniasisCase(text)) {
+        alerts.push("LEISHMANIASIS EVALUATION ALERT: Screen for fever, splenomegaly, severe anemia/pancytopenia, bleeding, secondary bacterial infection, or HIV co-infection, and confirm parasitology/serology per STG/national guidelines.");
+      }
+      if (text.includes("gi bleed") || text.includes("gastrointestinal bleed") || text.includes("hematemesis") || text.includes("melena") || text.includes("hematochezia") || (bp && (bp.sbp < 90 || bp.dbp < 60) && (text.includes("bleed") || text.includes("melena") || text.includes("hematemesis")))) {
+        alerts.push("GI BLEEDING / HEMORRHAGE ALERT: Assess airway, breathing, perfusion, and shock signs immediately; establish large-bore IV access, resuscitate with 0.9% Sodium Chloride/Ringer's Lactate, check Hb/type & crossmatch, give PPI/vasoactive/hemostatic therapy as indicated, and arrange urgent GI/endoscopic/surgical care.");
+      }
+      if (hasWord(text, "pe") || text.includes("pulmonary embol")) {
+        alerts.push("PULMONARY EMBOLISM / VTE ALERT: Assess oxygenation (SpO2), BP, PR, and right-heart strain urgently; give supplemental oxygen if hypoxic, initiate anticoagulation when appropriate, and arrange urgent diagnostic/specialist care.");
+      }
+      if (text.includes("transfusion")) {
+        alerts.push("TRANSFUSION REACTION ALERT: If a reaction occurs during/after transfusion, STOP the transfusion immediately while keeping IV line open with 0.9% Sodium Chloride, check vitals & patient/bag identity, and treat acute hemolysis, anaphylaxis, TACO, or TRALI urgently.");
+      }
+      if (spo2 !== null && spo2 < 90) alerts.push(`HYPOXIA ALERT (SpO2 ${spo2}%): Administer supplemental oxygen immediately.`);
+      if (bp && (bp.sbp >= 180 || bp.dbp >= 120)) alerts.push(`SEVERE HYPERTENSION ALERT (BP ${vitals.bp} mmHg): Screen urgently for target-organ damage, stroke, or preeclampsia/eclampsia.`);
+      if (temp !== null && temp >= 38.5) alerts.push(`HIGH FEVER ALERT (Temp ${temp}°C): Check for infection/malaria/sepsis/dehydration.`);
+      if (pr !== null && pr > 110) alerts.push(`TACHYCARDIA ALERT (PR ${pr} bpm): Evaluate for dehydration, fever, anemia, arrhythmia, or shock.`);
+      if (rr !== null && rr > 24) alerts.push(`TACHYPNEA ALERT (RR ${rr}/min): Evaluate for hypoxia, metabolic acidosis, pneumonia, or respiratory distress.`);
+      return alerts;
+    }
+
+    function switchView(viewId, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (btn) btn.classList.add("active");
+      renderUsageUI();
+    }
+
+    function showStep(id) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function resolveDiagnosticDriver(wardKey, ccText, cleanDur, symArr, invObj, customNotesObj, demo, vitals) {
+      const symText = symArr.join(" ").toLowerCase();
+      const customVals = Object.values(customNotesObj || {}).filter(v => v && v.trim()).join(" ");
+      const invVals = flattenInvText(invObj);
+      const ccLower = (ccText || "").toLowerCase();
+      const fullText = `${ccLower} ${cleanDur} ${symText} ${invVals} ${customVals}`.toLowerCase();
+
+      if (isLeishmaniasisCase(fullText)) return "leishmaniasis_stg";
+      if (fullText.includes("gi bleed") || fullText.includes("gastrointestinal bleed") || fullText.includes("hematemesis") || fullText.includes("melena") || fullText.includes("hematochezia") || hasWord(fullText, "ugib") || hasWord(fullText, "lgib")) return "gi_bleeding";
+      if (fullText.includes("anorectal") || fullText.includes("hemorrhoid") || fullText.includes("haemorrhoid") || fullText.includes("fissure") || fullText.includes("fistula") || fullText.includes("proctit")) return "anorectal_disorders";
+      if (fullText.includes("constipat")) return "constipation";
+      if (fullText.includes("chronic diarrhea") || fullText.includes("chronic diarrhoea") || fullText.includes("persistent diarrhea")) return "chronic_diarrhea";
+      if (fullText.includes("nausea") || fullText.includes("vomit")) return "nausea_vomiting";
+      if (fullText.includes("cirrhosis") || fullText.includes("portal hypertension") || fullText.includes("ascites") || fullText.includes("encephalopath")) return "cirrhosis_portal_htn";
+      if (fullText.includes("cholelithiasis") || fullText.includes("gallstone") || fullText.includes("gall stone") || fullText.includes("cholecystit") || fullText.includes("biliary")) return "cholelithiasis_cholecystitis";
+      if (fullText.includes("liver abscess") || fullText.includes("hepatic abscess")) return "liver_abscess";
+      if (fullText.includes("pancreatit")) return "acute_pancreatitis";
+      if (fullText.includes("hepatit")) return "hepatitis_stg";
+      if (fullText.includes("thrombocytopen") || hasWord(fullText, "itp")) return "thrombocytopenia_stg";
+      if (fullText.includes("transfusion")) return "transfusion_stg";
+      if (hasWord(fullText, "vte") || fullText.includes("venous thromboembol") || hasWord(fullText, "pe") || fullText.includes("pulmonary embol")) return "vte_pe_stg";
+      if (fullText.includes("leukemia") || fullText.includes("lymphoma") || fullText.includes("hematologic malignan")) return "heme_malignancy_stg";
+      if (fullText.includes("dyspeps") || hasWord(fullText, "pud") || fullText.includes("peptic ulcer") || fullText.includes("gastrit") || fullText.includes("gerd") || fullText.includes("reflux") || fullText.includes("epigastric") || fullText.includes("heartburn")) return "pud_gastritis";
+      if (fullText.includes("anemia") || fullText.includes("pallor")) return "anemia";
+      if (isPsychiatryCase(fullText, wardKey)) return "psychiatry";
+
+      return "general";
+    }
+
+    function buildClinicalPlan(wardKey, ccText, durationText, symArr, invObj, customNotesObj, demo, vitals, isDirectMode = false) {
+      const cleanDur = formatDurationClean(durationText);
+      const symText = symArr.join(" ").toLowerCase();
+      const customVals = Object.values(customNotesObj || {}).filter(v => v && v.trim()).join(" ");
+      const invVals = flattenInvText(invObj);
+      const text = `${ccText} ${cleanDur} ${symText} ${invVals} ${customVals}`.toLowerCase();
+      const wt = demo?.weight ? `${demo.weight} kg` : "patient weight (kg)";
+      const chosenDetails = [invVals, customVals].filter(Boolean).join(" • ");
+      const symLead = isDirectMode
+        ? `User-Entered Diagnosis "${ccText}" (2-Page Direct Flow)`
+        : (symArr.length ? `Driven by Signs/Symptoms [${symArr.join("; ")}]` : `Chief Complaint "${ccText}"`);
+      const driver = resolveDiagnosticDriver(wardKey, ccText, cleanDur, symArr, invObj, customNotesObj, demo, vitals);
+
+      if (driver === "leishmaniasis_stg") {
+        const isCutaneous = text.includes("cutaneous") || hasWord(text, "cl") || symText.includes("skin lesion") || symText.includes("ulcerated skin");
+        const label = isCutaneous ? "Cutaneous Leishmaniasis (CL)" : "Visceral Leishmaniasis (Kala-azar)";
+        return {
+          diagnosis: `Specific Diagnosis (Infectious / Parasitic): ${label} — ${symLead} (${chosenDetails || cleanDur || "Parasitology & Clinical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: isCutaneous
+            ? "Chronic painless/ulcerated papular or nodular skin lesion in an endemic area, smear/biopsy/PCR or clinical staging, and exclusion of bacterial/fungal ulcer or malignancy."
+            : "Prolonged fever, splenomegaly, hepatomegaly, anemia/pancytopenia, weight loss, endemic exposure, and parasitologic/serologic confirmation (splenic/bone marrow/lymph node aspirate or rK39/DAT).",
+          rationale: isCutaneous
+            ? "Manage localized lesions with local/intralesional or targeted therapy per STG/national protocol and treat secondary bacterial infection if present."
+            : "Initiate approved anti-leishmanial therapy (e.g., Liposomal Amphotericin B or Sodium Stibogluconate/Paromomycin per national/STG protocol), correct anemia/nutrition/infections, and monitor toxicity.",
+          firstLine: [
+            isCutaneous
+              ? `Local wound/lesion care + intralesional Sodium Stibogluconate or topical/systemic anti-leishmanial therapy per STG/national protocol for ${wt} + Paracetamol PRN pain/fever • Route: Intralesional / Topical / PO • Duration: per national leishmaniasis protocol.`
+              : `Anti-Leishmanial Therapy (Liposomal Amphotericin B or Sodium Stibogluconate ± Paromomycin dosed by ${wt} per Ethiopian STG/national guidelines) + Paracetamol PRN fever + nutritional/anemia support • Route: IV/IM • Duration: per national VL regimen.`
+          ],
+          secondLine: [
+            `Alternative/rescue anti-leishmanial regimen (Liposomal Amphotericin B or specialist infectious/VL center therapy) + RBC transfusion if severe anemia/bleeding + broad-spectrum antibiotics if secondary bacterial infection/sepsis occurs • Route: IV/IM/PO • Duration: per specialist/national protocol.`
+          ],
+          surgical: "Obtain surgical/specialist review only for diagnostic tissue biopsy/aspirate or debridement/drainage of secondary abscesses or splenic complications if indicated; no routine primary surgery.",
+          nutrition: "Provide high-protein, high-calorie meals, iron/micronutrient-rich foods, and adequate fluids to support recovery and weight gain.",
+          nonPharm: "Monitor Temp, Hb/CBC, spleen size, clinical response, and drug toxicities (renal/electrolytes/ECG/pancreatitis), prevent secondary skin infection, and use vector control/bed nets."
+        };
+      }
+
+      if (driver === "gi_bleeding") {
+        const isLower = text.includes("hematochezia") || hasWord(text, "lgib") || text.includes("lower gi") || symText.includes("hematochezia");
+        return {
+          diagnosis: `Specific Diagnosis (GI • STG 6.3): ${isLower ? "Lower Gastrointestinal Bleeding" : "Upper Gastrointestinal Bleeding"} — ${symLead} (${chosenDetails || cleanDur || "Hemodynamic & Bleeding Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Hematemesis, coffee-ground vomiting, melena (suggests upper GI), or hematochezia (suggests lower or brisk upper GI bleed), plus BP/PR/orthostasis, Hb, coagulation/LFTs, and portal hypertension/NSAID/ulcer clues.",
+          rationale: "Resuscitate volume and perfusion immediately with IV crystalloids and blood when indicated, initiate acid suppression (and vasoactive/antibiotic therapy if variceal bleeding is suspected), and arrange urgent endoscopic/surgical evaluation.",
+          firstLine: [
+            `0.9% Sodium Chloride or Ringer's Lactate (rapid IV resuscitation for ${wt}, titrated to BP, PR & perfusion) + Omeprazole (IV bolus & infusion/PO for upper GI bleed) + Packed RBC transfusion when indicated by Hb/hemodynamic instability • Route: IV/PO • Duration: acute resuscitation & initial stabilization.`
+          ],
+          secondLine: [
+            `Octreotide / Vasoactive therapy + Ceftriaxone IV (if variceal bleeding / cirrhosis suspected) or specialist endoscopic hemostasis / interventional / surgical control • Route: IV / Endoscopic • Duration: per bleeding control.`
+          ],
+          surgical: "Obtain urgent endoscopic and/or surgical evaluation if bleeding is massive/refractory, hemodynamically unstable despite resuscitation, or requires endoscopic/surgical hemostasis.",
+          nutrition: "Keep patient NPO during active bleeding/resuscitation and prior to endoscopy/surgery; resume oral diet gradually once bleeding is controlled and cleared.",
+          nonPharm: "Insert large-bore IV lines, monitor BP, PR, RR, SpO2, urine output, and ongoing blood loss closely, check Hb/crossmatch urgently, and stop NSAIDs/anticoagulants unless clinically required."
+        };
+      }
+
+      if (driver === "nausea_vomiting") {
+        return {
+          diagnosis: `Specific Diagnosis (GI • STG 6.4): Nausea and Vomiting — ${symLead} (${chosenDetails || cleanDur || "Hydration & Etiology Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Onset, frequency, vomit character (bilious, feculent, bloody/coffee-ground), hydration/electrolytes, RBG, pregnancy status, abdominal/neurologic red flags, and medication/toxic triggers.",
+          rationale: "Rehydrate and correct electrolyte/glucose disturbances first, give targeted antiemetic therapy, and investigate/treat the underlying GI, metabolic, infectious, drug, or obstetric/CNS cause.",
+          firstLine: [
+            `0.9% Sodium Chloride or Ringer's Lactate (for dehydration in ${wt}) + Metoclopramide (10 mg PO/IM/IV every 8h PRN) or Promethazine/Ondansetron (per clinical indication & age/pregnancy safety) • Route: IV/IM/PO • Duration: acute symptom & hydration control.`
+          ],
+          secondLine: [
+            `Alternative/adjunctive antiemetic (e.g., Ondansetron or Chlorpromazine per protocol) + cause-specific therapy (PPI, antibiotics, electrolyte/glucose correction, or obstetric/surgical review) • Route: IV/PO • Duration: per underlying cause.`
+          ],
+          surgical: "Obtain urgent surgical evaluation if bilious/feculent vomiting, severe abdominal pain/guarding/distension, obstruction, peritonitis, or GI bleeding is present.",
+          nutrition: "Start with small sips of oral fluids/ORS once vomiting settles, then advance to bland, small, frequent meals; avoid heavy/greasy/spicy foods.",
+          nonPharm: "Monitor hydration, urine output, BP, PR, RBG, and electrolytes, avoid triggers/odors, and seek urgent care for inability to keep fluids down, severe abdominal pain, headache/stiff neck, or blood in vomitus."
+        };
+      }
+
+      if (driver === "chronic_diarrhea") {
+        return {
+          diagnosis: `Specific Diagnosis (GI • STG 6.5): Chronic Diarrhea in Adults — ${symLead} (${chosenDetails || cleanDur || "Malabsorption, Infectious & Systemic Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Diarrhea duration (≥2–4 weeks), stool character (watery, fatty/malabsorptive, inflammatory/bloody), weight loss/nutritional deficits, HIV/RVS status, medications, and stool/lab/endoscopic findings.",
+          rationale: "Maintain fluid and electrolyte balance, correct nutritional/micronutrient deficiencies, and treat the specific underlying cause (parasitic/opportunistic infection, malabsorption, inflammatory bowel disease, or drug effect).",
+          firstLine: [
+            `Low-Osmolarity ORS / IV fluids & electrolyte replacement (for ${wt}) + targeted antimicrobial/antiparasitic therapy when indicated (e.g., Metronidazole for giardiasis/amebiasis; ART/CPT & opportunistic infection care if HIV-positive) • Route: PO/IV • Duration: per confirmed etiology.`
+          ],
+          secondLine: [
+            `Cause-directed therapy (e.g., pancreatic enzyme/dietary management for malabsorption, specialist/anti-inflammatory therapy for IBD, or drug adjustment) • Route: PO • Duration: per specialist/etiology.`
+          ],
+          surgical: "Refer to surgery/gastroenterology if strictures, fistulae, mass/malignancy, or surgical complications are identified.",
+          nutrition: "Provide small frequent nutrient-dense meals, adequate fluids, and vitamin/mineral supplementation (iron, folate, B12, fat-soluble vitamins) as indicated.",
+          nonPharm: "Track stool frequency/character and body weight, ensure safe water and food hygiene, and evaluate alarm signs (weight loss, anemia, rectal bleeding, nocturnal diarrhea)."
+        };
+      }
+
+      if (driver === "constipation") {
+        return {
+          diagnosis: `Specific Diagnosis (GI • STG 6.6): Constipation — ${symLead} (${chosenDetails || cleanDur || "Bowel & Red-Flag Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Stool frequency, hard stools/straining/incomplete evacuation, duration, medications (opioids, anticholinergics, iron, calcium channel blockers), hypothyroidism, and alarm signs (bleeding, anemia, weight loss, obstruction).",
+          rationale: "Rule out mechanical obstruction and red flags first, then combine dietary fiber, fluids, and toileting habits with bulk-forming, osmotic, or stimulant laxatives as appropriate.",
+          firstLine: [
+            `Bulk-forming or osmotic laxative (e.g., Psyllium/Ispaghula or Lactulose/Bisacodyl PO titrated to soft stool) + increased oral water/fluids & dietary fiber • Route: PO • Duration: short-term relief or ongoing per bowel pattern.`
+          ],
+          secondLine: [
+            `Stimulant laxative or rectal suppository/enema (when impaction/rectal outlet delay is present and obstruction is excluded) + review/stop constipating medications • Route: PO/Rectal • Duration: PRN / short-term.`
+          ],
+          surgical: "Obtain urgent surgical evaluation if abdominal distension, vomiting, obstipation, severe pain, or mechanical bowel obstruction/perforation is suspected.",
+          nutrition: "Increase dietary fiber (vegetables, fruits, whole grains, legumes) gradually alongside adequate daily fluid intake (unless fluid-restricted).",
+          nonPharm: "Encourage regular physical activity, respond promptly to the urge to defecate, adopt unhurried post-meal toilet habits (footstool support if helpful), and investigate red flags."
+        };
+      }
+
+      if (driver === "anorectal_disorders") {
+        const isFissure = text.includes("fissure") || symText.includes("anal fissure");
+        const isAbscessFistula = text.includes("abscess") || text.includes("fistula") || symText.includes("abscess");
+        const subTitle = isFissure ? "Anal Fissure"
+          : isAbscessFistula ? "Anorectal Abscess / Fistula-in-ano"
+          : text.includes("proctit") ? "Proctitis"
+          : "Hemorrhoids";
+        return {
+          diagnosis: `Specific Diagnosis (GI / Surgical • STG 6.7): ${subTitle} — ${symLead} (${chosenDetails || cleanDur || "Anorectal Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Bright-red bleeding with/after stool, prolapse/swelling (hemorrhoids), sharp pain during/after defecation (anal fissure), painful perianal swelling/pus or tract (abscess/fistula), or anorectal pain/discharge (proctitis).",
+          rationale: "Relieve pain and prevent straining with sitz baths, high fiber/fluids, and stool softeners/analgesics; treat infection or proctitis appropriately and refer for procedural/surgical care when indicated.",
+          firstLine: [
+            isAbscessFistula
+              ? `Paracetamol (500 mg–1 g PO every 6–8h PRN pain) + warm sitz baths + broad-spectrum antibiotic coverage (e.g., Amoxicillin-Clavulanate or Ciprofloxacin + Metronidazole per clinical severity for ${wt}) + surgical drainage review • Route: PO & Sitz bath • Duration: 5–10 days.`
+              : `Stool softener/bulk fiber + Paracetamol (PRN pain) + warm sitz baths + topical soothing/anti-inflammatory care (and targeted STI/infectious therapy if proctitis) • Route: PO / Topical / Sitz bath • Duration: 1–2 weeks.`
+          ],
+          secondLine: [
+            `Specialist surgical/proctologic evaluation for rubber-band ligation/hemorrhoidectomy (grade III–IV/refractory hemorrhoids), chronic fissure care, or fistula/abscess management • Route: Procedural / Surgical • Duration: per specialist.`
+          ],
+          surgical: "Perform incision and drainage promptly for anorectal abscess, and refer to surgery for fistula-in-ano, incarcerated/thrombosed/refractory hemorrhoids, or chronic non-healing fissure.",
+          nutrition: "Increase dietary fiber and water intake to keep stools soft and prevent straining; avoid spicy irritants/alcohol if aggravating symptoms.",
+          nonPharm: "Take warm sitz baths for 10–15 minutes (especially after bowel movements), maintain gentle perianal hygiene, avoid prolonged toilet sitting/straining, and check Hb/red flags if bleeding."
+        };
+      }
+
+      if (driver === "hepatitis_stg") {
+        return {
+          diagnosis: `Specific Diagnosis (Hepatobiliary • STG 6.8): Hepatitis (Acute / Chronic Viral or Drug-Induced) — ${symLead} (${chosenDetails || cleanDur || "Liver & Serology Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Jaundice, dark urine, anorexia, nausea/vomiting, fatigue, RUQ tenderness, elevated AST/ALT/bilirubin, viral serologies (HAV, HBsAg, Anti-HCV, HEV), and alcohol/drug/toxin history.",
+          rationale: "Provide supportive hydration, nutrition, and hepatotoxin avoidance in acute viral hepatitis, and manage chronic Hepatitis B/C or drug-induced injury according to virology, liver function, and STG criteria.",
+          firstLine: [
+            `Supportive hydration, glucose monitoring & strict avoidance of alcohol/acetaminophen excess/hepatotoxins + Tenofovir (TDF) or Entecavir (when chronic HBV treatment criteria are met) or targeted antiviral/etiology care for ${wt} • Route: PO/IV • Duration: supportive for acute self-limited viral hepatitis; ongoing/curative per HBV/HCV protocol.`
+          ],
+          secondLine: [
+            `Specialist hepatology/infectious disease therapy for chronic HBV/HCV, severe/fulminant hepatitis, or autoimmune/drug-induced liver injury • Route: PO/IV • Duration: per hepatology plan.`
+          ],
+          surgical: "Refer urgently to hepatobiliary/ICU/transplant specialist care if signs of acute liver failure (hepatic encephalopathy, coagulopathy/high INR) develop; no primary surgery.",
+          nutrition: "Provide small frequent carbohydrate-rich/balanced meals and adequate fluids; avoid alcohol and unprescribed herbal/hepatotoxic drugs.",
+          nonPharm: "Practice strict hand/sanitation hygiene (for fecal-oral HAV/HEV) and blood/injection safety (for HBV/HCV), and monitor for worsening jaundice, bleeding, or confusion."
+        };
+      }
+
+      if (driver === "cirrhosis_portal_htn") {
+        return {
+          diagnosis: `Specific Diagnosis (Hepatobiliary • STG 6.9): Liver Cirrhosis & Portal Hypertension — ${symLead} (${chosenDetails || cleanDur || "Hepatic, Ascites & Encephalopathy Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Stigmata of chronic liver disease, ascites, peripheral edema, splenomegaly, variceal bleeding, hepatic encephalopathy, low albumin/high INR/elevated bilirubin on LFTs, and ultrasound/ascitic fluid findings.",
+          rationale: "Manage ascites with sodium restriction and diuretics (Spironolactone + Furosemide), prevent/treat spontaneous bacterial peritonitis and variceal bleeding, treat hepatic encephalopathy (Lactulose), and avoid hepatotoxins/sedatives.",
+          firstLine: [
+            `Spironolactone (start 50–100 mg PO once daily) ± Furosemide (20–40 mg PO once daily, maintaining ~100:40 ratio as tolerated for ${wt}) for ascites + Lactulose (titrated to 2–3 soft stools/day for hepatic encephalopathy) + Propranolol (for portal hypertension/variceal prophylaxis when indicated) • Route: PO • Duration: ongoing maintenance.`
+          ],
+          secondLine: [
+            `Therapeutic paracentesis (with Albumin infusion when large volume removed), Ceftriaxone IV for suspected Spontaneous Bacterial Peritonitis (SBP), or vasoactive/endoscopic care for variceal hemorrhage • Route: IV / Procedural • Duration: acute complication management.`
+          ],
+          surgical: "Refer to hepatology/interventional/surgical specialist for refractory ascites, variceal intervention, or liver transplant evaluation where available.",
+          nutrition: "Restrict dietary sodium (typically <2 g/day) for ascites while maintaining adequate protein and calories (avoid prolonged fasting; do not overly restrict protein unless severe encephalopathy requires brief adjustment).",
+          nonPharm: "Abstain completely from alcohol and hepatotoxic drugs/NSAIDs/sedatives, track daily weight and abdominal girth, and seek urgent care for fever/abdominal pain (SBP), hematemesis/melena, or confusion."
+        };
+      }
+
+      if (driver === "cholelithiasis_cholecystitis") {
+        const isAcuteChole = text.includes("cholecystit") || text.includes("fever") || symText.includes("murphy");
+        return {
+          diagnosis: `Specific Diagnosis (Hepatobiliary • STG 6.10): ${isAcuteChole ? "Acute Cholecystitis / Biliary Sepsis" : "Cholelithiasis (Gall Stones) / Biliary Colic"} — ${symLead} (${chosenDetails || cleanDur || "Biliary Ultrasound & Surgical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "RUQ/epigastric pain (often post-fatty meal or radiating to back/right shoulder), fever, nausea/vomiting, Murphy sign, jaundice, LFTs/bilirubin/CBC, and abdominal ultrasound showing gallstones or gallbladder wall thickening/fluid.",
+          rationale: "Relieve pain and keep NPO/hydrate if acute cholecystitis is suspected, start empiric antibiotics covering enteric/biliary pathogens when cholecystitis/cholangitis is present, and arrange cholecystectomy.",
+          firstLine: [
+            isAcuteChole
+              ? `0.9% Sodium Chloride or Ringer's Lactate (IV hydration for ${wt}) + Ceftriaxone (1–2 g IV every 24h adults or weight-based for ${wt}) + Metronidazole (500 mg IV every 8h adults or weight-based for ${wt}) + Paracetamol/analgesia • Route: IV/PO • Duration: acute inpatient care & 4–7 days.`
+              : `Analgesia (Paracetamol or NSAID if no contraindication) + dietary fat modification + surgical evaluation for symptomatic gallstones • Route: PO • Duration: PRN / until surgical assessment.`
+          ],
+          secondLine: [
+            `Escalated IV antimicrobials / urgent biliary decompression (ERCP/drainage) if ascending cholangitis, gallbladder empyema, perforation, or sepsis occurs • Route: IV / Procedural • Duration: per clinical severity.`
+          ],
+          surgical: "Refer to surgery for cholecystectomy (early/index admission for acute cholecystitis when fit, or elective laparoscopic/open cholecystectomy for symptomatic cholelithiasis).",
+          nutrition: "Keep NPO with IV fluids during acute cholecystitis/vomiting; once settled, eat low-fat, smaller, well-balanced meals.",
+          nonPharm: "Monitor Temp, BP, PR, RR, pain, and jaundice/RUQ tenderness, and seek urgent care for high fever, persistent vomiting, or yellowing of skin/eyes."
+        };
+      }
+
+      if (driver === "liver_abscess") {
+        const isPyogenic = text.includes("pyogenic") || text.includes("biliary") || text.includes("sepsis");
+        return {
+          diagnosis: `Specific Diagnosis (Hepatobiliary • STG 6.11): ${isPyogenic ? "Pyogenic Liver Abscess" : "Liver Abscess (Amebic / Pyogenic Evaluation)"} — ${symLead} (${chosenDetails || cleanDur || "Hepatic Imaging & Antimicrobial Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Fever, chills/rigors, RUQ pain, tender hepatomegaly, nausea/vomiting/anorexia, abdominal ultrasound/CT showing hepatic abscess cavity, and LFTs/bilirubin/CBC/stool/serology.",
+          rationale: "Initiate prompt antimicrobial therapy covering *Entamoeba histolytica* (Metronidazole) and/or pyogenic enteric/anaerobic organisms (Ceftriaxone + Metronidazole), and arrange percutaneous or surgical drainage when indicated.",
+          firstLine: [
+            `Metronidazole (750 mg PO/IV every 8h in adults or weight-based for ${wt}) + Ceftriaxone (1–2 g IV every 24h adults or weight-based for ${wt} when pyogenic or mixed/uncertain etiology suspected) + IV hydration & Paracetamol • Route: IV/PO • Duration: 7–10 days (Metronidazole); 2–4+ weeks (pyogenic antibiotic course).`
+          ],
+          secondLine: [
+            `Escalated/culture-guided IV antibiotics + percutaneous catheter/needle aspiration or surgical drainage for large (>5 cm), left-lobe, non-resolving, or superinfected abscesses • Route: IV / Percutaneous / Surgical • Duration: per clinical & imaging response.`
+          ],
+          surgical: "Arrange percutaneous image-guided drainage or surgical drainage if abscess is large, threatens rupture, fails medical therapy, or has biliary/surgical cause.",
+          nutrition: "Provide high-protein, high-calorie nutrition and adequate fluids as tolerated; maintain safe water and hygiene.",
+          nonPharm: "Monitor Temp, BP, PR, abdominal/RUQ exam, and signs of peritonitis/rupture or pleural/pericardial extension."
+        };
+      }
+
+      if (driver === "acute_pancreatitis") {
+        return {
+          diagnosis: `Specific Diagnosis (GI / Pancreatic • STG 6.12): Acute Pancreatitis — ${symLead} (${chosenDetails || cleanDur || "Pancreatic Enzyme, Imaging & Resuscitation Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Sudden severe epigastric pain often radiating to the back, persistent vomiting, epigastric tenderness, elevated serum amylase/lipase, gallstone or alcohol/drug/metabolic triggers, and imaging/organ-failure signs.",
+          rationale: "Resuscitate intravascular volume carefully with isotonic IV crystalloids, control pain effectively, support nutrition early once tolerated, and identify/treat gallstone or other precipitating causes.",
+          firstLine: [
+            `Ringer's Lactate or 0.9% Sodium Chloride (goal-directed IV fluid resuscitation for ${wt}, monitoring perfusion, urine output & volume overload) + Paracetamol / analgesia + antiemetic PRN • Route: IV/PO • Duration: acute resuscitation & symptom control.`
+          ],
+          secondLine: [
+            `Targeted IV antibiotics ONLY if infected necrosis, cholangitis, or documented secondary infection occurs + HDU/ICU support for severe pancreatitis or organ failure • Route: IV • Duration: per infection/severity.`
+          ],
+          surgical: "Obtain surgical/gastroenterology consultation for gallstone pancreatitis (cholecystectomy once settled) or local complications (infected necrosis, pseudocyst, abscess); routine prophylactic antibiotics are not recommended.",
+          nutrition: "Keep NPO initially during severe pain/vomiting/ileus; introduce low-fat oral feeding early when pain improves and tolerated (or enteral feeding in severe cases).",
+          nonPharm: "Stop alcohol and offending drugs completely, monitor BP, PR, RR, SpO2, Temp, hourly urine output, RBG, calcium, and electrolytes, and watch for respiratory or renal complications."
+        };
+      }
+
+      if (driver === "thrombocytopenia_stg") {
+        return {
+          diagnosis: `Specific Diagnosis (Hematology • STG 7.2): Thrombocytopenia / Immune Thrombocytopenia (ITP) — ${symLead} (${chosenDetails || cleanDur || "Platelet, Bleeding & Etiology Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Low platelet count on CBC, petechiae, purpura, ecchymoses, gum/nasal/GI/menstrual bleeding, bleeding severity, medications/infections/HIV/liver disease, and peripheral smear.",
+          rationale: "Assess active bleeding and platelet threshold first, stop offending drugs, treat secondary causes, and give corticosteroids (or IVIG/platelet transfusion when severe/active bleeding or critical procedure is present).",
+          firstLine: [
+            `Prednisolone (e.g., 1 mg/kg/day PO for ${wt} in ITP when treatment indicated) + stop any platelet-lowering drugs (e.g., heparin, NSAIDs, offending antibiotics) + bleeding precautions • Route: PO • Duration: initial course then taper per platelet response.`
+          ],
+          secondLine: [
+            `Platelet Transfusion (for life-threatening/CNS/major bleeding or urgent invasive procedures) and/or IVIG / specialist hematology therapy for refractory or severe bleeding • Route: IV • Duration: acute bleeding / specialist plan.`
+          ],
+          surgical: "Defer elective surgery until platelet count is safe; obtain urgent hematology/surgical care if major hemorrhage or splenectomy consideration arises.",
+          nutrition: "Maintain balanced nutrition; avoid hard/sharp foods if active oral/gum bleeding is present.",
+          nonPharm: "Use soft toothbrush, electric razor (avoid sharp blades), avoid IM injections/NSAIDs/aspirin/trauma/contact sports, and monitor closely for mucosal or neurologic bleeding."
+        };
+      }
+
+      if (driver === "transfusion_stg") {
+        return {
+          diagnosis: `Specific Diagnosis (Hematology • STG 7.3): Blood Transfusion & Transfusion Reaction Evaluation — ${symLead} (${chosenDetails || cleanDur || "Transfusion Safety & Reaction Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Indication/need for blood components (Hb/bleeding/platelets) OR acute/delayed reaction signs during/after transfusion (fever/chills, rash/urticaria, dyspnea/hypoxia, flank/chest pain, hypotension, hemoglobinuria).",
+          rationale: "Verify blood product compatibility and clinical indication strictly; if a reaction occurs, stop the transfusion immediately, maintain IV access with saline, check clerical/unit match and hemolysis/anaphylaxis/TACO/TRALI signs, and treat promptly.",
+          firstLine: [
+            `STOP transfusion immediately if reaction suspected (keep IV line open with 0.9% Sodium Chloride) + Paracetamol (for mild febrile reaction) or Chlorpheniramine/Antihistamine (for mild allergic reaction) + Oxygen & IV fluids/Epinephrine as indicated for severe reactions • Route: IV/PO/IM/Inhalation • Duration: immediate reaction management.`
+          ],
+          secondLine: [
+            `Specialist hematology/blood-bank workup (repeat ABO/Rh crossmatch, direct Coombs, CBC/LDH/bilirubin/renal panel) + Furosemide/oxygen for TACO or ICU/vasopressor care for acute hemolytic/anaphylactic shock • Route: IV • Duration: per reaction type.`
+          ],
+          surgical: "Ensure surgical/obstetric hemostasis if ongoing hemorrhage drives repeated transfusion needs.",
+          nutrition: "Maintain adequate hydration and iron/protein-rich diet once acute illness/reaction resolves.",
+          nonPharm: "Double-check patient identity, blood bag label, expiry, and baseline/frequent vitals before and during every transfusion; report all transfusion reactions to the blood bank."
+        };
+      }
+
+      if (driver === "vte_pe_stg") {
+        const isPe = hasWord(text, "pe") || text.includes("pulmonary embol") || symText.includes("pulmonary embolism");
+        return {
+          diagnosis: `Specific Diagnosis (Hematology / Cardio • STG 7.4): ${isPe ? "Pulmonary Embolism (PE)" : "Deep Vein Thrombosis (DVT) / VTE"} — ${symLead} (${chosenDetails || cleanDur || "Anticoagulation & Thromboembolism Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Unilateral leg swelling/pain/tenderness (DVT) or sudden dyspnea/pleuritic chest pain/tachypnea/tachycardia/hypoxia (PE), VTE risk factors, Doppler ultrasound/CXR/ECG, and bleeding risk.",
+          rationale: "Give oxygen and hemodynamic support if PE/hypoxia is present, initiate prompt therapeutic anticoagulation (LMWH/UFH bridged to Warfarin or per protocol), and evaluate duration and bleeding safety.",
+          firstLine: [
+            `Anticoagulation (LMWH or Unfractionated Heparin SC/IV initiated promptly with Warfarin overlap targeting INR 2.0–3.0 per STG/protocol for ${wt}) + Supplemental Oxygen (if SpO2 <90% in PE) • Route: SC/IV/PO/Inhalation • Duration: initial acute therapy then ≥3 months.`
+          ],
+          secondLine: [
+            `Specialist hematology/pulmonary/vascular care, thrombolysis/ICU escalation for massive/hemodynamically unstable PE, or adjusted anticoagulation for recurrent VTE/renal impairment • Route: IV/SC/PO • Duration: per clinical severity.`
+          ],
+          surgical: "Obtain urgent vascular/thoracic/ICU consultation if massive PE with shock, limb-threatening ischemia (phlegmasia), or contraindication requiring mechanical intervention occurs.",
+          nutrition: "Maintain hydration and balanced nutrition; keep vitamin K intake consistent while on Warfarin.",
+          nonPharm: "Monitor SpO2, RR, PR, BP, bleeding signs, and INR; avoid limb massage, encourage safe early mobilization once anticoagulated, and elevate swollen leg at rest."
+        };
+      }
+
+      if (driver === "heme_malignancy_stg") {
+        const isCml = hasWord(text, "cml") || text.includes("chronic myeloid");
+        const isCll = hasWord(text, "cll") || text.includes("chronic lymphocytic");
+        const isLymph = text.includes("lymphoma") || hasWord(text, "hl") || hasWord(text, "nhl") || symText.includes("lymphadenopathy");
+        const subLabel = isCml ? "Chronic Myeloid Leukemia (CML)"
+          : isCll ? "Chronic Lymphocytic Leukemia (CLL)"
+          : isLymph ? "Lymphoma (Hodgkin / Non-Hodgkin)"
+          : "Hematologic Malignancy / Leukemia";
+        return {
+          diagnosis: `Specific Diagnosis (Hematology • STG 7.5–7.7): ${subLabel} — ${symLead} (${chosenDetails || cleanDur || "CBC, Smear & Oncology Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Anemia/pallor, bleeding/petechiae, recurrent infections, fever/night sweats/weight loss (B symptoms), lymphadenopathy, hepatosplenomegaly, and marked leukocytosis/blasts/lymphocytosis on CBC/smear.",
+          rationale: "Stabilize anemia, bleeding, and infections promptly, avoid harmful delay, and refer urgently to hematology/oncology for definitive diagnosis (bone marrow/lymph node biopsy/cytogenetics) and targeted therapy.",
+          firstLine: [
+            `Supportive stabilization (hydration, infection/antibiotic treatment when febrile/neutropenic, RBC/platelet transfusion as indicated) + urgent Hematology/Oncology referral for definitive diagnosis & disease-specific therapy (e.g., tyrosine kinase inhibitor for CML; chemotherapy/targeted regimens for leukemia/lymphoma) • Route: PO/IV • Duration: specialist oncology/hematology course.`
+          ],
+          secondLine: [
+            `Specialist oncology/hematology escalation, tumor lysis prophylaxis/monitoring, or second-line targeted/chemotherapy regimens per staging and response • Route: PO/IV • Duration: per specialist protocol.`
+          ],
+          surgical: "Arrange excisional/core lymph node biopsy or bone marrow/specialist diagnostic procedure as directed by hematology/oncology.",
+          nutrition: "Provide high-protein, high-calorie meals, safe food/water hygiene (especially if neutropenic/immunocompromised), and hydration.",
+          nonPharm: "Monitor CBC, fever/infection signs, and bleeding risk closely, enforce infection prevention, and provide psychosocial and family support."
+        };
+      }
+
+      if (driver === "pud_gastritis") {
+        return {
+          diagnosis: `Specific Diagnosis (GI • STG 6.1–6.2): Dyspepsia / PUD / GERD — ${symLead} (${chosenDetails || cleanDur || "Clinical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Epigastric pain/burning/bloating/early satiety, heartburn/acid regurgitation, NSAID use, or alarm features.",
+          rationale: "Suppress gastric acid with PPI/antacid, test/treat *H. pylori* when indicated, and remove mucosal irritants.",
+          firstLine: [`Omeprazole (20–40 mg PO once daily before breakfast) + Antacid PRN • Route: PO • Duration: 4–8 weeks.`],
+          secondLine: [`H. pylori eradication regimen (Omeprazole + Amoxicillin + Clarithromycin/Metronidazole) when indicated • Route: PO • Duration: 10–14 days.`],
+          surgical: "Obtain urgent surgical/endoscopic evaluation if GI bleeding, perforation, or obstruction occurs.",
+          nutrition: "Eat smaller regular meals; avoid spicy, acidic, fatty foods, caffeine, and lying down right after meals.",
+          nonPharm: "Stop NSAIDs/smoking/alcohol, elevate bed head for reflux, and return immediately for bleeding or alarm signs."
+        };
+      }
+
+      if (driver === "anemia") {
+        return {
+          diagnosis: `Specific Diagnosis (Hematology • STG 7.1): Anemia — ${symLead} (${chosenDetails || cleanDur || "Clinical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Pallor, fatigue, weakness, dizziness, dyspnea, low Hb on CBC, and bleeding, nutritional, parasitic, or chronic disease clues.",
+          rationale: "Treat underlying cause and give oral iron/folate for deficiency or blood transfusion for severe/unstable anemia.",
+          firstLine: [`Ferrous Sulfate (200 mg PO 1–3 times daily adults or 3–6 mg/kg/day elemental iron for ${wt}) + Folic Acid (5 mg PO once daily when indicated) • Route: PO • Duration: until Hb normalizes + ~3 months.`],
+          secondLine: [`Packed RBC / Whole Blood Transfusion for severe anemia or hemodynamic instability + cause-specific therapy • Route: IV/PO • Duration: per clinical need.`],
+          surgical: "Refer for surgical, obstetric, or GI specialist care if an active bleeding source requires intervention.",
+          nutrition: "Provide iron-rich foods (meat, liver, legumes, leafy greens) plus vitamin C; avoid tea/coffee around iron dosing.",
+          nonPharm: "Address parasitic/infectious causes, recheck Hb, and monitor dizziness or breathlessness."
+        };
+      }
+
+      if (driver === "psychiatry") {
+        return {
+          diagnosis: `Specific Diagnosis (Psychiatry): ${symArr.join(", ") || ccText} — ${symLead} (${chosenDetails || cleanDur || "Psychiatric Evaluation"}) (${cleanDur || "Duration not specified"})`,
+          clues: "Rule out medical/delirium/substance causes, assess suicide/self-harm/aggression risk, and classify psychiatric presentation.",
+          rationale: "Ensure safety first, initiate targeted low-dose psychotropic therapy with side-effect monitoring, and engage family/community support.",
+          firstLine: [`Haloperidol (start low, e.g., 2–5 mg PO/IM in adults, titrated carefully) or Risperidone (start 1–2 mg PO once/twice daily in adults, titrated to 2–6 mg/day) or Fluoxetine (20 mg PO once daily) as indicated • Route: PO/IM • Duration: acute stabilization & ongoing maintenance.`],
+          secondLine: [`Switch/adjust agent or add mood stabilizer/specialist psychiatric care if inadequate response or side effects occur • Route: PO • Duration: ongoing.`],
+          surgical: "Perform urgent medical/neurologic workup if acute delirium or organic cause mimics psychiatric illness.",
+          nutrition: "Ensure regular meals and hydration; give Thiamine when alcohol misuse or poor intake is present.",
+          nonPharm: "Assess safety/suicide risk continuously, monitor EPS/sedation/BP, and support family engagement and follow-up."
+        };
+      }
+
+      return {
+        diagnosis: `Specific Diagnosis: ${ccText} — ${symLead} (${chosenDetails || "Clinical Evaluation"}) (${cleanDur || "Duration not specified"})`,
+        clues: "Chief complaint, duration, vital signs, selected signs/symptoms, and entered investigation findings.",
+        rationale: "Stabilize vital signs/hydration/oxygenation first, confirm diagnosis with targeted investigations, and treat the underlying cause directly.",
+        firstLine: [`Stabilize hydration, oxygenation, and pain/fever as indicated, and start targeted first-line therapy for ${ccText} (${symArr.join(", ") || "presenting features"}) • Route: PO/IV as clinically indicated for ${wt} • Duration: per confirmed diagnosis.`],
+        secondLine: [`Escalate therapy or refer to specialist/inpatient care if symptoms worsen or red flags appear • Route: PO/IV • Duration: per clinical response.`],
+        surgical: "Evaluate for urgent surgical, obstetric, or specialist intervention if acute surgical/obstetric signs arise.",
+        nutrition: "Maintain oral fluids and balanced nutrition as tolerated, or IV fluids if unable to tolerate oral intake.",
+        nonPharm: "Monitor vital signs and symptom progression closely; seek immediate medical care if danger signs develop."
+      };
+    }
+
+    function captureOptionalDemographicsAndVitals() {
+      state.demographics = {
+        age: (document.getElementById("age")?.value || "").trim() || null,
+        weight: (document.getElementById("weight")?.value || "").trim() || null,
+        sex: document.getElementById("sex")?.value || null,
+        ward: document.getElementById("ward")?.value || null
+      };
+      state.vitals = {
+        bp: (document.getElementById("bp")?.value || "").trim(),
+        pr: (document.getElementById("pr")?.value || "").trim(),
+        rr: (document.getElementById("rr")?.value || "").trim(),
+        temp: (document.getElementById("temp")?.value || "").trim(),
+        spo2: (document.getElementById("spo2")?.value || "").trim()
+      };
+    }
+
+    function goDirectPage2() {
+      try {
+        const dxEl = document.getElementById("directDiagnosis");
+        const dxText = dxEl ? dxEl.value.trim() : "";
+        if (!dxText) {
+          alert("እባክዎ በራስዎ Diagnosis ያስገቡ (ወይም ከላይ Chief Complaint ሞልተው ይቀጥሉ)።");
+          return;
+        }
+        captureOptionalDemographicsAndVitals();
+        state.isDirectTwoPage = true;
+        state.directDiagnosis = dxText;
+        state.cc = dxText;
+        state.ccDuration = formatDurationClean((document.getElementById("directDuration")?.value || "").trim());
+        state.symptoms.clear();
+        state.invResults = {};
+        state.invCustomNotes = {};
+        state.extraInvIds.clear();
+        goStep4();
+      } catch (err) {
+        alert("Direct Diagnosis ስህተት: " + (err?.message || err));
+      }
+    }
+
+    function goStep2() {
+      try {
+        const ccEl = document.getElementById("cc");
+        const cc = ccEl ? ccEl.value.trim() : "";
+        if (!cc) {
+          alert("እባክዎ Chief Complaint ያስገቡ (ወይም ከታች Direct Diagnosis ሞልተው በ 2 page ይጨርሱ)።");
+          return;
+        }
+        state.isDirectTwoPage = false;
+        state.directDiagnosis = "";
+        state.cc = cc;
+        state.ccDuration = formatDurationClean((document.getElementById("ccDuration")?.value || "").trim());
+        captureOptionalDemographicsAndVitals();
+
+        const wardKey = state.demographics?.ward || "medical";
+        const durSuffix = state.ccDuration ? ` (${state.ccDuration})` : "";
+        const banner = document.getElementById("ccContextBanner");
+        if (banner) {
+          banner.textContent = `Chief Complaint${durSuffix}: "${state.cc}" — የምትመርጧቸው Signs & Symptoms ቀጥታ ወደ Diagnosis ይመራሉ፦`;
+        }
+
+        const dynamicSyms = generateCharacterizingSymptoms(state.cc, wardKey, state.vitals);
+        const wrap = document.getElementById("symptomChips");
+        if (wrap) {
+          wrap.innerHTML = "";
+          dynamicSyms.forEach(sym => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip" + (state.symptoms.has(sym) ? " active" : "");
+            b.textContent = sym;
+            b.onclick = () => {
+              if (state.symptoms.has(sym)) state.symptoms.delete(sym);
+              else state.symptoms.add(sym);
+              b.classList.toggle("active");
+            };
+            wrap.appendChild(b);
+          });
+        }
+        showStep("step2");
+      } catch (err) {
+        alert("Step 2 ስህተት: " + (err?.message || err));
+      }
+    }
+
+    function renderStep3Investigations() {
+      const wardKey = state.demographics?.ward || "medical";
+      const symArr = [...state.symptoms];
+      const relevantInvestigations = generateRelevantInvestigations(state.cc, wardKey, symArr);
+
+      const invBanner = document.getElementById("invContextBanner");
+      if (invBanner) {
+        invBanner.textContent = `Chief Complaint: "${state.cc}" • Selected Signs/Symptoms: ${symArr.join(", ") || "None"}`;
+      }
+
+      const box = document.getElementById("investigationList");
+      if (box) {
+        box.innerHTML = "";
+        relevantInvestigations.forEach(inv => {
+          state.invResults[inv.id] = getSelectedInvArray(inv.id);
+          if (!state.invCustomNotes[inv.id]) state.invCustomNotes[inv.id] = "";
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<h3>${inv.name}</h3>`;
+
+          const chips = document.createElement("div");
+          chips.className = "chips";
+
+          const syncChipStates = () => {
+            const current = getSelectedInvArray(inv.id);
+            chips.querySelectorAll(".chip").forEach(btn => {
+              const label = btn.dataset.opt;
+              btn.classList.toggle("active", current.includes(label));
+            });
+          };
+
+          inv.options.forEach(opt => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.opt = opt;
+            const currentArr = getSelectedInvArray(inv.id);
+            b.className = "chip" + (currentArr.includes(opt) ? " active" : "");
+            b.textContent = opt;
+            b.onclick = () => {
+              let arr = [...getSelectedInvArray(inv.id)];
+              if (opt === "None") {
+                arr = ["None"];
+              } else {
+                arr = arr.filter(x => x !== "None");
+                if (arr.includes(opt)) {
+                  arr = arr.filter(x => x !== opt);
+                } else {
+                  arr.push(opt);
+                }
+                if (!arr.length) arr = ["None"];
+              }
+              state.invResults[inv.id] = arr;
+              syncChipStates();
+            };
+            chips.appendChild(b);
+          });
+
+          const noteLabel = document.createElement("label");
+          noteLabel.setAttribute("for", `invCustom_${inv.id}`);
+          noteLabel.textContent = "የራስዎን ውጤት / ቁጥር ማስገቢያ (Blank Space)";
+
+          const noteInput = document.createElement("input");
+          noteInput.id = `invCustom_${inv.id}`;
+          noteInput.type = "text";
+          noteInput.placeholder = inv.placeholder || "Enter result / numeric value...";
+          noteInput.value = state.invCustomNotes[inv.id] || "";
+          noteInput.oninput = () => {
+            state.invCustomNotes[inv.id] = noteInput.value;
+          };
+
+          card.appendChild(chips);
+          card.appendChild(noteLabel);
+          card.appendChild(noteInput);
+          box.appendChild(card);
+        });
+      }
+
+      const shownIds = new Set(relevantInvestigations.map(i => i.id));
+      const selectEl = document.getElementById("extraInvSelect");
+      if (selectEl) {
+        selectEl.innerHTML = `<option value="">-- Select additional single investigation --</option>`;
+        ALL_SINGLE_INVESTIGATIONS.filter(i => !shownIds.has(i.id)).forEach(i => {
+          const op = document.createElement("option");
+          op.value = i.id;
+          op.textContent = i.name;
+          selectEl.appendChild(op);
+        });
+      }
+    }
+
+    function addExtraInvestigation() {
+      const selectEl = document.getElementById("extraInvSelect");
+      const chosenId = selectEl ? selectEl.value : "";
+      if (!chosenId) return;
+      state.extraInvIds.add(chosenId);
+      renderStep3Investigations();
+    }
+
+    function goStep3() {
+      renderStep3Investigations();
+      showStep("step3");
+    }
+
+    function goStep4() {
+      if (!state.caseCountedThisRun) {
+        casesCompleted += 1;
+        state.caseCountedThisRun = true;
+        try {
+          localStorage.setItem(USAGE_KEY, String(casesCompleted));
+        } catch (e) {}
+        renderUsageUI();
+      }
+
+      const badgeEl = document.getElementById("step4Badge");
+      if (badgeEl) {
+        if (state.isDirectTwoPage) {
+          badgeEl.textContent = "Page 2 of 2 (Direct Diagnosis) • Treatment & Care Plan";
+          badgeEl.className = "badge badge-direct";
+        } else {
+          badgeEl.textContent = "Step 4 of 4 • STG 4th Ed. Teaching & Clinical Summary";
+          badgeEl.className = "badge";
+        }
+      }
+
+      const cleanDur = formatDurationClean(state.ccDuration);
+      const wardKey = state.demographics?.ward || "medical";
+      const symArr = [...state.symptoms];
+      const symList = symArr.join(", ") || (state.isDirectTwoPage ? "Direct Diagnosis entered on Page 1" : "None selected");
+      const investigations = generateRelevantInvestigations(state.cc, wardKey, symArr);
+      const activeInvList = investigations.map(inv => {
+        const selArr = getSelectedInvArray(inv.id).filter(x => x && x !== "None");
+        const custom = (state.invCustomNotes[inv.id] || "").trim();
+        if (!selArr.length && !custom) return null;
+        const selText = selArr.join(", ");
+        if (selText && custom) return `${inv.name}: ${selText} (${custom})`;
+        if (selText) return `${inv.name}: ${selText}`;
+        return `${inv.name}: ${custom}`;
+      }).filter(Boolean);
+      const invSummary = activeInvList.join(" | ") || "None";
+
+      const plan = buildClinicalPlan(wardKey, state.cc, cleanDur, symArr, state.invResults, state.invCustomNotes, state.demographics, state.vitals, state.isDirectTwoPage);
+      const combinedText = `${state.cc} ${cleanDur} ${symArr.join(" ")} ${flattenInvText(state.invResults)} ${Object.values(state.invCustomNotes).join(" ")}`.toLowerCase();
+      const alerts = buildSafetyAlerts(state.vitals, state.demographics, combinedText);
+      const alertHtml = alerts.length
+        ? `<div class="alert-box"><strong>Clinical Safety & Danger Signs Alerts:</strong><ul>${alerts.map(a => `<li>${a}</li>`).join("")}</ul></div>`
+        : "";
+      const teachHtml = `<div class="teach-box"><strong>Teaching — Key Clinical Clues:</strong> ${plan.clues}<br/><strong>Evidence & Action Rationale:</strong> ${plan.rationale}</div>`;
+      const customNote = customWardUpdates[wardKey]
+        ? `<p><strong>Saved Owner Note (${customWardUpdates[wardKey].title}):</strong> ${customWardUpdates[wardKey].note}</p>`
+        : "";
+      const bpText = state.vitals?.bp ? ` • <strong>BP:</strong> ${state.vitals.bp}` : "";
+      const durText = cleanDur ? ` (${cleanDur})` : "";
+      const copyMsgEl = document.getElementById("copyStatusMsg");
+      if (copyMsgEl) copyMsgEl.textContent = "";
+
+      const summaryEl = document.getElementById("finalSummary");
+      if (summaryEl) {
+        const sourceLine = state.isDirectTwoPage
+          ? `<p><strong>Input Mode:</strong> 2-Page Direct Diagnosis • <strong>Entered Diagnosis:</strong> ${state.directDiagnosis}${durText}</p>`
+          : `<p><strong>Chief Complaint:</strong> ${state.cc}${durText}</p>`;
+
+        summaryEl.innerHTML = `
+          ${alertHtml}
+          <h3>Diagnosis</h3>
+          <p><strong>${plan.diagnosis}</strong></p>
+          ${sourceLine}
+          <p><strong>Ward:</strong> ${wardKey}${bpText} • <strong>Selected Signs/Symptoms:</strong> ${symList}</p>
+          <p><strong>Selected Investigations & Results:</strong> ${invSummary}</p>
+          ${teachHtml}
+          ${customNote}
+
+          <h3>First-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+          <ul>${plan.firstLine.map(x => `<li>${x}</li>`).join("")}</ul>
+
+          <h3>Second-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+          <ul>${plan.secondLine.map(x => `<li>${x}</li>`).join("")}</ul>
+
+          <h3>Surgical / Palliative / Obstetric Intervention</h3>
+          <ul><li>${plan.surgical}</li></ul>
+
+          <h3>Nutritional Recommendations</h3>
+          <ul><li>${plan.nutrition}</li></ul>
+
+          <h3>Non-Pharmacological / Psychosocial / Spiritual Care</h3>
+          <ul><li>${plan.nonPharm}</li></ul>
+
+          <div class="final-dx-box">
+            <strong>Final Diagnosis (Summary End):</strong> ${plan.diagnosis}
+          </div>
+
+          <p class="note-warn">Clinical decision support & teaching tool; always verify patient weight, age, pregnancy status, allergies, local protocols, and clinical judgment.</p>
+        `;
+      }
+      showStep("step4");
+    }
+
+    function copySummaryText() {
+      const el = document.getElementById("finalSummary");
+      const statusEl = document.getElementById("copyStatusMsg");
+      if (!el) return;
+      const text = el.innerText.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (statusEl) statusEl.textContent = "Clinical summary copied to clipboard.";
+        }).catch(() => {
+          fallbackCopy(text, statusEl);
+        });
+      } else {
+        fallbackCopy(text, statusEl);
+      }
+    }
+
+    function fallbackCopy(text, statusEl) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (statusEl) statusEl.textContent = "Clinical summary copied.";
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "Unable to auto-copy on this browser; you can select and copy text manually.";
+      }
+    }
+
+    function resetApp() {
+      state.symptoms.clear();
+      state.invResults = {};
+      state.invCustomNotes = {};
+      state.extraInvIds.clear();
+      state.ccDuration = "";
+      state.directDiagnosis = "";
+      state.isDirectTwoPage = false;
+      state.caseCountedThisRun = false;
+      if (document.getElementById("cc")) document.getElementById("cc").value = "";
+      if (document.getElementById("ccDuration")) document.getElementById("ccDuration").value = "";
+      if (document.getElementById("directDiagnosis")) document.getElementById("directDiagnosis").value = "";
+      if (document.getElementById("directDuration")) document.getElementById("directDuration").value = "";
+      const copyMsgEl = document.getElementById("copyStatusMsg");
+      if (copyMsgEl) copyMsgEl.textContent = "";
+      showStep("step1");
+    }
+
+    function selectPlan(planName) {
+      document.getElementById("planStatus").textContent =
+        `Selected: ${planName}. Connect backend /api/subscriptions/checkout and /api/usage/consume with Chapa/Telebirr to process live payments and usage metering.`;
+    }
+
+    function unlockOwnerPanel() {
+      const entered = (document.getElementById("ownerPinInput")?.value || "").trim();
+      const msgEl = document.getElementById("ownerLockMsg");
+      if (entered === ownerPin) {
+        document.getElementById("ownerLockSection").style.display = "none";
+        document.getElementById("ownerEditorSection").style.display = "block";
+        if (msgEl) msgEl.textContent = "";
+      } else if (msgEl) {
+        msgEl.textContent = "Invalid Owner PIN.";
+      }
+    }
+
+    function lockOwnerPanel() {
+      document.getElementById("ownerEditorSection").style.display = "none";
+      document.getElementById("ownerLockSection").style.display = "block";
+      if (document.getElementById("ownerPinInput")) document.getElementById("ownerPinInput").value = "";
+    }
+
+    function changeOwnerPin() {
+      const nextPin = (document.getElementById("newOwnerPin")?.value || "").trim();
+      if (nextPin.length < 4) {
+        document.getElementById("adminMsg").textContent = "Enter at least 4 characters for the new Owner PIN.";
+        return;
+      }
+      ownerPin = nextPin;
+      try {
+        localStorage.setItem(PIN_KEY, ownerPin);
+      } catch (e) {}
+      document.getElementById("newOwnerPin").value = "";
+      document.getElementById("adminMsg").textContent = "Owner PIN updated.";
+    }
+
+    function saveAdminStg() {
+      const ward = document.getElementById("admWard").value;
+      const title = document.getElementById("admTitle").value.trim();
+      const note = document.getElementById("admNote").value.trim();
+      if (!title || !note) {
+        document.getElementById("adminMsg").textContent = "Please enter both Section/Condition Title and Note.";
+        return;
+      }
+      customWardUpdates[ward] = { title, note, updatedAt: new Date().toISOString() };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customWardUpdates));
+      } catch (e) {}
+      document.getElementById("adminMsg").textContent = `Saved STG 4th Ed. update for ${ward} (${title}).`;
+
+      const snippetObj = {
+        standard: "Ethiopian STG 4th Edition",
+        ward,
+        title,
+        note,
+        updatedAt: customWardUpdates[ward].updatedAt
+      };
+      document.getElementById("updateExportSnippet").textContent = JSON.stringify(snippetObj, null, 2);
+    }
+
+    renderUsageUI();
+  </script>
+</body>
+</html>
